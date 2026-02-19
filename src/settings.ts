@@ -108,7 +108,8 @@ export class SampleSettingTab extends PluginSettingTab {
 					this.plugin.settings.log_level = Number(selected);
 					await this.plugin.saveSettings()
 				});
-				component.setValue(valueOf(this.plugin.settings.log_level));
+				// Value needs to be first field of addOption parameters
+				component.setValue(String(this.plugin.settings.log_level));
 			});
 	}
 }
