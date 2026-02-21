@@ -9,17 +9,25 @@ import {
 	InteractionDirectoryPathSetting,
 	InteractionRelevantContactsPropertySetting
 } from "./events/EventSettingsTab";
-import {DEFAULT_EVENT_SETTINGS, EventSettings} from "./events/EventTypes";
+import {DEFAULT_INDEX_SETTINGS, IndexSettings} from "./events/index/IndexTypes";
+import {IndexFilterSettings} from "./events/index/IndexSettingsTab";
+import {DEFAULT_PATH_SETTINGS, EventPathSettings} from "./events/PathSettings";
+import {DEFAULT_FRONTMATTER_SETTINGS, FrontmatterSettings} from "./events/FrontMatterSettings";
 
 
 export interface Settings {
-	eventSettings: EventSettings;
 	loggerSettings : LoggerSettings;
+	indexSettings: IndexSettings;
+	pathSettings: EventPathSettings;
+	frontmatterSettings : FrontmatterSettings;
+
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-	eventSettings: DEFAULT_EVENT_SETTINGS,
-	loggerSettings: DEFAULT_LOGGER_SETTINGS
+	loggerSettings: DEFAULT_LOGGER_SETTINGS,
+	indexSettings: DEFAULT_INDEX_SETTINGS,
+	frontmatterSettings: DEFAULT_FRONTMATTER_SETTINGS,
+	pathSettings: DEFAULT_PATH_SETTINGS
 }
 
 export class SampleSettingTab extends PluginSettingTab {
@@ -43,5 +51,6 @@ export class SampleSettingTab extends PluginSettingTab {
 		ContactTemplatePathSetting(containerEl, this.plugin);
 		LoggerLevelSetting(containerEl, this.plugin);
 		LoggerModeSetting(containerEl, this.plugin);
+		IndexFilterSettings(containerEl, this.plugin);
 	}
 }

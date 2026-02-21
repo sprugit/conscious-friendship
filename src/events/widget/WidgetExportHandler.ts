@@ -1,8 +1,9 @@
-import MyPlugin from "../main";
-import {cache_struct, pathToCache} from "./DomainTypes";
+import MyPlugin from "../../main";
 import {TAbstractFile, moment, TFile} from "obsidian";
+import {cache_struct, pathToWidgetDisplay} from "./WidgetTypes";
 
-export class CacheHandler{
+/* Exports data to be displayed via widget onto json file */
+export class WidgetExportHandler{
 
 	plugin : MyPlugin;
 
@@ -20,7 +21,7 @@ export class CacheHandler{
 
 				// get the last note contact link
 				let lastContactLink : string =
-					this.plugin.frontmatterHandler.get(afile.path, this.plugin.settings.eventSettings.frontmatterSettings.lastContactFrontmatterTag);
+					this.plugin.frontmatterHandler.get(afile.path, this.plugin.settings.eventSettings.frontmatterSettings.lastContactTag);
 
 				let topic : string = "No topic";
 				let timestamp : moment.Moment = moment.invalid({empty: true});
@@ -48,7 +49,7 @@ export class CacheHandler{
 			}
 		)
 
-		this.plugin.pluginFileHandler.writeStructure<cache_struct>(pathToCache(this.plugin.app.vault.configDir),
+		this.plugin.pluginFileHandler.writeStructure<cache_struct>(pathToWidgetDisplay(this.plugin.app.vault.configDir),
 			cache);
 
 	}

@@ -4,8 +4,8 @@ import {LoggerHandler} from "./logger/LoggerHandler";
 import {EventHandler} from "./events/EventHandler";
 import {FrontmatterHandler} from "./io/FrontmatterHandler";
 import {PluginFileHandler} from "./io/PluginFileHandler";
-import {CacheHandler} from "./domain/CacheHandler";
-import Logger from "./logger/Logger";
+import {IndexHandler} from "./events/index/IndexHandler";
+import {WidgetExportHandler} from "./events/widget/WidgetExportHandler";
 
 // Remember to rename these classes and interfaces!
 
@@ -15,7 +15,8 @@ export default class MyPlugin extends Plugin {
 	eventHandler: EventHandler;
 	frontmatterHandler: FrontmatterHandler;
 	pluginFileHandler: PluginFileHandler;
-	cacheHandler: CacheHandler;
+	indexHandler: IndexHandler;
+	widgetExportHandler: WidgetExportHandler;
 
 	async onload() {
 		await this.loadSettings();
@@ -23,7 +24,8 @@ export default class MyPlugin extends Plugin {
 		this.eventHandler = new EventHandler(this);
 		this.frontmatterHandler = new FrontmatterHandler(this);
 		this.pluginFileHandler = new PluginFileHandler(this);
-		this.cacheHandler = new CacheHandler(this);
+		this.indexHandler = new IndexHandler(this);
+		this.widgetExportHandler = new WidgetExportHandler(this);
 
 		/* onLayoutReady to keep already existing files from unnecessarily triggering rewrites when opening Obsidian */
 		this.app.workspace.onLayoutReady(() => {
@@ -32,14 +34,19 @@ export default class MyPlugin extends Plugin {
 			);
 
 			this.registerEvent(
-				this.app.metadataCache.on("changed", this.eventHandler.onModify)
-				//this.app.vault.on("modify", this.eventHandler.onModify)
-			)
-		})
+				this.app.metadataCache.on("changed", //this.eventHandler.onModify)
+					(file, data) => {
+						console.log(this.app.metadataCache.getFileCache(file)?.frontmatter);
+					})
+			);
+
+			this.registerEvent(
+				this.app.vault.on("delete", this.eventHandler.onDelete)
+			);
+		});
 
 		// This adds a settings tab so the user can configure various aspects of the plugin
 		this.addSettingTab(new SampleSettingTab(this.app, this));
-
 	}
 
 	onunload() {

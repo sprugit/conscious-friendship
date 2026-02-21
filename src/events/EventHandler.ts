@@ -18,11 +18,6 @@ export class EventHandler {
 		return path.toLowerCase().contains(this.plugin.settings.eventSettings.pathSettings.interactionPath);
 	}
 
-	_getContactTemplate : () => Promise<string | null> = async () : Promise<string | null> => {
-		return this.plugin.settings.eventSettings.contactTemplatePath != null ?
-			await this.plugin.pluginFileHandler.read(this.plugin.settings.eventSettings.contactTemplatePath) : null;
-	}
-
 	onCreate : EventHandlerFunc =  async (file: TAbstractFile) : Promise<any> =>  {
 		let tfile = file instanceof TFile ? file : null;
 		if(tfile == null){
@@ -30,33 +25,9 @@ export class EventHandler {
 		}
 		if(this._isInInteractionsDirectory(file.path)) {
 
-			this.plugin.loggerHandler.pluginLogger.error(`Created file is interaction: ${tfile.path}`);
-			await this.plugin.frontmatterHandler.set(tfile.path,
-				this.plugin.settings.eventSettings.frontmatterSettings.interactionDateFrontmatterTag,
-				moment().format('YYYY-MM-DD HH:mm:ss'));
-			await this.plugin.frontmatterHandler.set(tfile.path,
-				this.plugin.settings.eventSettings.frontmatterSettings.relevantContactsFrontmmatterTag,
-				[]);
 
 		} else if (this._isInContactDirectory(file.path)) {
 
-			this.plugin.frontmatterHandler.set(tfile.path,
-				this.plugin.settings.eventSettings.frontmatterSettings.lastContactFrontmatterTag,
-				null);
-
-			this.plugin.loggerHandler.pluginLogger.debug(this.plugin.settings.eventSettings.frontmatterSettings.lastContactFrontmatterTag);
-			if(this.plugin.settings.eventSettings.contactTemplatePath == undefined){
-				this.plugin.loggerHandler.pluginLogger.warn(`No defined template for Contact creation.`);
-				return;
-			}
-
-			let template = await this._getContactTemplate()
-			if(template == null){
-				this.plugin.loggerHandler.pluginLogger.error(
-					`Template located at ${this.plugin.settings.eventSettings.contactTemplatePath} doesn't exist.`);
-				return;
-			}
-			await this.plugin.app.vault.append(tfile, template, { mtime : moment.now() });
 		}
 	}
 
@@ -82,6 +53,14 @@ export class EventHandler {
 		) {
 			this.plugin.loggerHandler.pluginLogger.debug(
 				`File at ${tfile.path} doesn't have '${JSON.stringify(frontmatter_keys)}' property`);
+			// attempt to remove file from
+			this.plugin.indexHandler.onDelete({
+				name: "",
+				path: file.path,
+				link: "",
+				contacts: [],
+				creationDate: 0
+			});
 			return;
 		}
 
@@ -116,7 +95,7 @@ export class EventHandler {
 
 			// get last interaction from contact
 			let last_contact: string | null = this.plugin.frontmatterHandler.get(contact_file.path,
-				this.plugin.settings.eventSettings.frontmatterSettings.lastContactFrontmatterTag);
+				this.plugin.settings.eventSettings.frontmatterSettings.lastContactTag);
 
 			if (last_contact != null) {
 
@@ -138,10 +117,21 @@ export class EventHandler {
 			}
 
 			await this.plugin.frontmatterHandler.set(contact_file.path,
-				this.plugin.settings.eventSettings.frontmatterSettings.lastContactFrontmatterTag,
+				this.plugin.settings.eventSettings.frontmatterSettings.lastContactTag,
 				final_link);
+			this.plugin.indexHandler.onModify({
+				name: contact_file_name,
+				link: file.path,
+				creationDate: candidate_timestamp.seconds(),
+				contacts: contacts_file_names
+			})
 		}
-		this.plugin.cacheHandler.persist();
+		this.plugin.indexHandler.save();
+		this.plugin.widgetExportHandler.persist();
 	}
 
+	onDelete() : void {
+
+	}
 }
+// todo: It wont write index, it wont load index , it wont refresh to the oldest note when previous one is deleted, no widget support yet.

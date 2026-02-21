@@ -1,4 +1,5 @@
 import {moment} from "obsidian";
+import MyPlugin from "../../main";
 
 export interface contact_details {
 	name: string,
@@ -13,6 +14,6 @@ export interface contact_file extends contact_details {
 
 export type cache_struct = Record<string, contact_details>;
 
-export const pathToCache : (configDir : string) => string = (configDir : string) : string => {
-	return `${configDir}/plugins/conscious-friendship/cache.json`;
+export const pathToWidgetDisplay : (configDir : string) => string = (configDir : string) : string => {
+	return `${configDir}/plugins/conscious-friendship/widget.json`;
 }
