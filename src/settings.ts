@@ -1,4 +1,4 @@
-import {App, PluginSettingTab} from "obsidian";
+/*import {App, PluginSettingTab} from "obsidian";
 import MyPlugin from "./main";
 import {LoggerLevelSetting, LoggerModeSetting} from "./logger/LoggerSettingsTab";
 import {DEFAULT_LOGGER_SETTINGS, LoggerSettings} from "./logger/LoggerTypes";
@@ -53,4 +53,43 @@ export class SampleSettingTab extends PluginSettingTab {
 		LoggerModeSetting(containerEl, this.plugin);
 		IndexFilterSettings(containerEl, this.plugin);
 	}
+}
+*/
+
+import {TAbstractFile, TFile} from "obsidian";
+
+export interface FrontmatterSettings {
+	previousContact: string,
+	contacts: string,
+	creationDate: string,
+	lastContact: string,
+}
+
+export const DEFAULT_FRONTMATTER_SETTINGS : FrontmatterSettings = {
+	previousContact: 'previous_contact',
+	contacts: 'contacts',
+	creationDate: 'creation_date',
+	lastContact: 'last_contact',
+}
+
+export interface PathSettings {
+	contacts: string,
+	interactions: string,
+}
+
+export const DEFAULT_PATH_SETTINGS : PathSettings = {
+	contacts: '',
+	interactions: '',
+}
+
+export interface PluginSettings {
+	path: PathSettings;
+	fm: FrontmatterSettings;
+	contactTemplate: string | null;
+}
+
+export const DEFAULT_PLUGIN_SETTINGS : PluginSettings = {
+	path: DEFAULT_PATH_SETTINGS,
+	fm: DEFAULT_FRONTMATTER_SETTINGS,
+	contactTemplate: null,
 }
